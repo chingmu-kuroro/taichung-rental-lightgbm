@@ -126,17 +126,24 @@ hf download Chingmu/taichung-rental-lightgbm --repo-type space --include "*.gpkg
 - 資料夾裡會多出 `.cache/`，這是下載工具的紀錄。它已經列在 `.gitignore`，不會被 commit。
 
 
-### 3. 安裝 Python 套件
+### 3. 建立虛擬環境並安裝 Python 套件
 
 ```bash
+python -m venv .venv
+source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
+
+- 前兩行建立並啟用虛擬環境 `.venv`。啟用後，終端機提示字元前面會出現 `(.venv)`，之後裝的套件都放在 `.venv/` 裡。`.venv/` 已經列在 `.gitignore`，不會被 commit。
+- **不要省略前兩行。** Codespace 預設會把套件裝到使用者目錄（`~/.local`），Solara 在那裡找不到畫面元件（`jupyter-vue`、`jupyter-vuetify`），網頁會一直轉圈（2026-12-08 實測）。
 
 安裝約需 3～5 分鐘，等待時可以先讀第八節的檔案說明。出現 `Successfully installed ...` 就表示裝好了。
 
 - 黃色的 `WARNING` 通常不影響執行。
 - 紅色的 `ERROR` 才需要處理：把最後幾行貼給 AI 問原因（見第十三節）。
+
+> **之後每開一個新的終端機，都要先執行 `source .venv/bin/activate`**，看到 `(.venv)` 再執行 `python` 或 `solara` 指令。重新開啟 Codespace 時也一樣。
 
 
 ## 五、執行並操作 App（HW13 做到這裡）
@@ -144,9 +151,11 @@ python -m pip install -r requirements.txt
 ### 1. 啟動
 
 ```bash
+source .venv/bin/activate
 python -m solara run app.py --host=0.0.0.0 --port=8765
 ```
 
+- 第一行啟用第四節建立的虛擬環境；已經看到 `(.venv)` 時再執行一次也沒關係。
 - 看到 `Solara server is starting at http://0.0.0.0:8765` 就是啟動了。App 執行期間終端機會一直被占用，這是正常的。
 - `--host=0.0.0.0` 讓 Codespaces 能把這個 port 轉發到你的瀏覽器；`--port=8765` 是 App 使用的 port。
 - 終端機可能出現 `InconsistentVersionWarning`、`use_reactive found within a loop` 等警告，不影響執行（見第十三節）。
@@ -196,22 +205,16 @@ python -m solara run app.py --host=0.0.0.0 --port=8765
 回到終端機按 `Ctrl + C`，Solara server 就會停止，網頁會顯示斷線。要再開，重新執行第 1 步的指令即可。
 
 
-### 6. 網頁一直轉圈：備援啟動指令
+### 6. 網頁一直轉圈
 
-如果等了 2 分鐘以上網頁仍一直轉圈，或地圖與按鈕沒有反應（重新整理也一樣），先按 `Ctrl + C` 停止，再改用下面的指令啟動：
+如果等了 2 分鐘以上網頁仍一直轉圈（重新整理也一樣），最常見的原因是**沒有用虛擬環境裡的 Python 啟動**，Solara 找不到畫面元件。處理方式：
 
-```bash
-export SOLARA_APP=app.py
-export SOLARA_PRODUCTION=true
-python -m uvicorn solara.server.starlette:app --host 0.0.0.0 --port 8765 --proxy-headers --forwarded-allow-ips="*"
-```
+1. 按 `Ctrl + C` 停止。
+2. 執行 `which python`，應顯示 `/workspaces/taichung-rental-lightgbm/.venv/bin/python`。
+3. 顯示的路徑沒有 `.venv`，就執行 `source .venv/bin/activate`。出現 `No such file or directory` 表示還沒建立虛擬環境，回第四節第 3 步建立並安裝。
+4. 重新執行第 1 步的指令。
 
-這組指令有兩個作用：
-
-- 讓 Solara 信任 Codespaces 轉發連線時附上的資訊（`--proxy-headers`）。
-- 關閉開發模式的自動重新載入（`SOLARA_PRODUCTION=true`）。
-
-開啟網頁的方式和第 2 步相同。
+終端機出現 `Traceback` 或紅色錯誤訊息時，把最後幾行貼給 AI 問原因（第十三節）。
 
 
 ### 7. 讓別人連到你的 App（期末現場展示用）
@@ -238,8 +241,8 @@ Codespace 執行中會消耗核心小時額度（第二節），停止後只計�
 - **自動停止：** 閒置 30 分鐘會自動停止。
 - **重新開啟：**
   - 回到自己的 fork 按 `Code → Codespaces`，點已經建立的 Codespace；也可以從 `https://github.com/codespaces` 開啟。
-  - 已安裝的套件與下載的檔案都還在，只要重新執行第五節第 1 步的 `solara run`。
-  - 如果出現 `ModuleNotFoundError`，再執行一次 `python -m pip install -r requirements.txt`。
+  - 已安裝的套件與下載的檔案都還在，只要重新執行第五節第 1 步的兩行指令（先 `source .venv/bin/activate`，再 `solara run`）。
+  - 如果出現 `ModuleNotFoundError`，先確認提示字元前面有 `(.venv)`，再執行一次 `python -m pip install -r requirements.txt`。
 - **自動刪除：** 停止後超過 30 天沒有使用，GitHub 會自動刪除這個 Codespace，裡面**沒有 push 的修改會一起消失**。做期末加分的組，改完一定要 push（第七節）。
 - **刪除：** 作業完成、確定不再使用時，到 `https://github.com/codespaces` 按 `⋯` → `Delete`，釋放儲存空間。刪除不影響你的 fork，之後要用再開新的 Codespace 即可。
 
@@ -506,6 +509,8 @@ artifacts/spatial_cache.joblib
 git lfs install
 git lfs pull
 ls -lh artifacts/ POIs/ | head
+python -m venv .venv
+source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 solara run app.py --host=0.0.0.0 --port=8765
@@ -547,7 +552,7 @@ solara run app.py --host=0.0.0.0 --port=8765
 
 ### 4. `ModuleNotFoundError`
 
-套件沒裝好。重新執行 `python -m pip install -r requirements.txt`，確認最後出現 `Successfully installed` 或 `Requirement already satisfied`。不要自己改成安裝最新版，或刪掉 `requirements.txt` 的套件。
+套件沒裝好，或終端機沒有啟用虛擬環境。先確認提示字元前面有 `(.venv)`（沒有就執行 `source .venv/bin/activate`），再重新執行 `python -m pip install -r requirements.txt`，確認最後出現 `Successfully installed` 或 `Requirement already satisfied`。不要自己改成安裝最新版，或刪掉 `requirements.txt` 的套件。
 
 
 ### 5. 啟動了，但瀏覽器打不開
@@ -563,12 +568,12 @@ solara run app.py --host=0.0.0.0 --port=8765
 
 ### 6. 網頁一直轉圈
 
-第一次開啟要載入模型，約 30 秒到 1 分鐘。超過 2 分鐘仍在轉，或地圖與按鈕都沒反應，改用第五節第 6 步的備援啟動指令。
+第一次開啟要載入模型，約 30 秒到 1 分鐘。超過 2 分鐘仍在轉，通常是沒有啟用虛擬環境就啟動了，照第五節第 6 步處理。
 
 
 ### 7. 網頁突然打不開
 
-Codespace 閒置 30 分鐘會自動停止。回到 GitHub 的 Codespaces 頁面重新開啟，再執行一次 `solara run`。
+Codespace 閒置 30 分鐘會自動停止。回到 GitHub 的 Codespaces 頁面重新開啟，再執行一次第五節第 1 步的兩行指令。
 
 
 ### 8. 終端機出現警告
@@ -579,6 +584,9 @@ Codespace 閒置 30 分鐘會自動停止。回到 GitHub 的 Codespaces 頁面�
 - **`use_reactive found within a loop`**
   - 這是新版 Solara 對程式寫法的提醒。
   - 這裡的迴圈每次執行的次數都一樣，不影響使用。
+- **`Origin as determined by starlette ... does not match expected origin ...`**
+  - Codespaces 轉發連線時，會把連線目標改成 `localhost:8765`，和瀏覽器網址列的網址不同，所以 Solara 提醒兩者不一致。
+  - 這只會影響登入與轉址，這個 App 用不到，不用處理。
 
 不要因為警告就刪掉 `artifacts/`、重新訓練模型或修改 `requirements.txt`。真的想處理，先問 AI 原因，再自己驗證。
 
