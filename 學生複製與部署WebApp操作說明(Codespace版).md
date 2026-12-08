@@ -305,7 +305,7 @@ App 會讀兩個環境變數，沒有設定時使用預設值：
 
 ```bash
 export APP_MAP_MAX_POINTS=5000
-solara run app.py --host=0.0.0.0 --port=8765
+python -m solara run app.py --host=0.0.0.0 --port=8765
 ```
 
 - `export` 只對目前這個終端機有效。
@@ -495,7 +495,7 @@ artifacts/spatial_cache.joblib
 
 ### 6. 改完後的檢查
 
-1. 按 `Ctrl + C` 停止 App，重新執行 `solara run app.py --host=0.0.0.0 --port=8765`。
+1. 按 `Ctrl + C` 停止 App，重新執行 `python -m solara run app.py --host=0.0.0.0 --port=8765`。
 2. 操作一次主要功能，並確認使用限制看得到。原本的功能有保留的話，也要確認沒有壞掉。
 3. 用 `git status` 確認要保存的檔案，照第七節 push 到自己的 fork。重新訓練過的話，`artifacts/` 的 joblib 也要一起 push。
 4. 照第五節第 7 步把 Port 設成 Public，用另一台電腦或手機開一次，確認現場能展示，再改回 Private。
@@ -513,7 +513,7 @@ python -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-solara run app.py --host=0.0.0.0 --port=8765
+python -m solara run app.py --host=0.0.0.0 --port=8765
 ```
 
 接著依序完成：

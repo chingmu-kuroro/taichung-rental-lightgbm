@@ -24,7 +24,7 @@ app_port: 7860
    python -m venv .venv
    source .venv/bin/activate
    python -m pip install -r requirements.txt
-   solara run app.py --host=0.0.0.0 --port=8765
+   python -m solara run app.py --host=0.0.0.0 --port=8765
    ```
 
    一定要先建立並啟用虛擬環境 `.venv`：Codespace 預設把套件裝到使用者目錄，Solara 在那裡找不到畫面元件，網頁會一直轉圈。之後每開一個新的終端機，都要先執行 `source .venv/bin/activate`。
